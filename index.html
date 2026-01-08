@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>California Top Injury Claims</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: #fff;
+            padding: 15px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            max-width: 200px;
+            height: auto;
+        }
+
+        .phone-btn {
+            background: #2a5298;
+            color: #fff;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.3);
+        }
+
+        .phone-btn:hover {
+            background: #1e3c72;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(42, 82, 152, 0.4);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 900;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .hero h2 {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            font-weight: 400;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: #fff;
+            padding: 20px;
+            margin: -20px auto 0;
+            max-width: 900px;
+            border-radius: 15px 15px 0 0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+        }
+
+        .progress-bar-wrapper {
+            position: relative;
+            height: 30px;
+            background: linear-gradient(to right, #e3f2fd, #bbdefb);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50 0%, #45a049 50%, #4CAF50 100%);
+            background-size: 200% 100%;
+            border-radius: 15px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: slide 1.5s infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-percentage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            color: #1e3c72;
+            font-size: 1em;
+            z-index: 1;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+        }
+
+        /* Form Container */
+        .form-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .slider-wrapper {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .slides-container {
+            display: flex;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide {
+            min-width: 100%;
+            padding: 40px 30px;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide.exiting {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1e3c72;
+            font-size: 1.1em;
+        }
+
+        .required {
+            color: #d32f2f;
+        }
+
+        .next-btn {
+            background: #2a5298;
+            color: #fff;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.3);
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .next-btn:hover:not(:disabled) {
+            background: #1e3c72;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(42, 82, 152, 0.4);
+        }
+
+        .next-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            background: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        .option-btn:hover {
+            border-color: #2a5298;
+            background: #f0f7ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.15);
+        }
+
+        .option-btn.selected {
+            background: #2a5298;
+            color: #fff;
+            border-color: #2a5298;
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.3);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="tel"]:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: #fff;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .disclaimer {
+            font-size: 0.85em;
+            color: #666;
+            line-height: 1.5;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .disclaimer a {
+            color: #2a5298;
+            text-decoration: underline;
+        }
+
+        /* Badges Section */
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 30px 20px;
+            background: #fff;
+            flex-wrap: wrap;
+        }
+
+        .badge-img {
+            max-width: 150px;
+            height: auto;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Testimonials */
+        .testimonials {
+            background: #f5f5f5;
+            padding: 50px 20px;
+        }
+
+        .testimonial-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .testimonial {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .testimonial-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .profile-pic {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+
+        .stars {
+            display: flex;
+            gap: 3px;
+            margin-bottom: 5px;
+        }
+
+        .star {
+            width: 18px;
+            height: 18px;
+        }
+
+        .testimonial-name {
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .testimonial-text {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .footer {
+            background: #1e3c72;
+            color: #fff;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .footer-links {
+            margin-top: 20px;
+        }
+
+        .footer-links a {
+            color: #fff;
+            margin: 0 15px;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 1.8em;
+            }
+
+            .hero h2 {
+                font-size: 1.1em;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <img src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https://assets.cdn.filesafe.space/CvTzsyMV1DaRFLH9zXUH/media/e565d537-3097-40b0-bb6f-7bdc0e90c638.png" alt="California Top Injury Claims" class="logo">
+        <a href="tel:+12029329061" class="phone-btn">(202) 932-9061</a>
+    </header>
+
+    <section class="hero">
+        <h1>DON'T WASTE TIME!</h1>
+        <h2>QUALIFIED CALIFORNIA VICTIMS THAT FILL OUT THIS SURVEY COULD BE ENTITLED TO MAJOR CASH FOR THEIR ACCIDENT</h2>
+    </section>
+
+    <div class="progress-container">
+        <div class="progress-bar-wrapper">
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            <div class="progress-percentage" id="progressPercentage">0%</div>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <form id="claimForm">
+            <input type="hidden" name="platform" id="platform">
+            <input type="hidden" name="adState" id="adState">
+            <input type="hidden" name="adPlacement" id="adPlacement">
+            <input type="hidden" name="subID" id="subID">
+
+            <div class="slider-wrapper">
+                <div class="slides-container" id="slidesContainer">
+                    
+                    <!-- Slide 1 -->
+                    <div class="slide active" data-slide="0">
+                        <label>How were you hurt? <span class="required">*</span></label>
+                        <div class="options-grid">
+                            <div class="option-btn" data-name="injury_type" data-value="Car Accident">Car Accident</div>
+                            <div class="option-btn" data-name="injury_type" data-value="Truck Accident">Truck Accident</div>
+                            <div class="option-btn" data-name="injury_type" data-value="Bicycle or Pedestrian Accident">Bicycle or Pedestrian Accident</div>
+                            <div class="option-btn" data-name="injury_type" data-value="Motorcycle Accident">Motorcycle Accident</div>
+                            <div class="option-btn" data-name="injury_type" data-value="Other Motor Vehicle Accident or Injury">Other Motor Vehicle Accident or Injury</div>
+                        </div>
+                        <button type="button" class="next-btn" disabled>NEXT</button>
+                    </div>
+
+                    <!-- Slide 2 -->
+                    <div class="slide" data-slide="1">
+                        <label>How long ago was your Accident? <span class="required">*</span></label>
+                        <div class="options-grid">
+                            <div class="option-btn" data-name="accident_time" data-value="Within 1 week">Within 1 week</div>
+                            <div class="option-btn" data-name="accident_time" data-value="Within 30 Days">Within 30 Days</div>
+                            <div class="option-btn" data-name="accident_time" data-value="Within 1-3 Months">Within 1-3 Months</div>
+                            <div class="option-btn" data-name="accident_time" data-value="Within 4-6 Months">Within 4-6 Months</div>
+                            <div class="option-btn" data-name="accident_time" data-value="Within 1-2 years">Within 1-2 years</div>
+                            <div class="option-btn" data-name="accident_time" data-value="Longer than 2 years">Longer than 2 years</div>
+                        </div>
+                        <button type="button" class="next-btn" disabled>NEXT</button>
+                    </div>
+
+                    <!-- Slide 3 -->
+                    <div class="slide" data-slide="2">
+                        <label>Was the accident your fault? <span class="required">*</span></label>
+                        <div class="options-grid">
+                            <div class="option-btn" data-name="fault" data-value="Yes">Yes, it was my fault</div>
+                            <div class="option-btn" data-name="fault" data-value="No">No, it was not my fault</div>
+                        </div>
+                        <button type="button" class="next-btn" disabled>NEXT</button>
+                    </div>
+
+                    <!-- Slide 4 -->
+                    <div class="slide" data-slide="3">
+                        <label>Did You Receive Medical Attention After Your Accident? <span class="required">*</span></label>
+                        <div class="options-grid">
+                            <div class="option-btn" data-name="medical_attention" data-value="Yes">Yes</div>
+                            <div class="option-btn" data-name="medical_attention" data-value="No">No</div>
+                        </div>
+                        <button type="button" class="next-btn" disabled>NEXT</button>
+                    </div>
+
+                    <!-- Slide 5 -->
+                    <div class="slide" data-slide="4">
+                        <label>Are you currently working with an attorney? <span class="required">*</span></label>
+                        <div class="options-grid">
+                            <div class="option-btn" data-name="attorney" data-value="Yes">Yes</div>
+                            <div class="option-btn" data-name="attorney" data-value="Yes, but I'd like a new one">Yes, but I'd like a new one</div>
+                            <div class="option-btn" data-name="attorney" data-value="No">No</div>
+                        </div>
+                        <button type="button" class="next-btn" disabled>NEXT</button>
+                    </div>
+
+                    <!-- Slide 6 -->
+                    <div class="slide" data-slide="5">
+                        <label>Have You Settled Your Accident Claim Already? <span class="required">*</span></label>
+                        <div class="options-grid">
+                            <div class="option-btn" data-name="settled" data-value="Yes">Yes</div>
+                            <div class="option-btn" data-name="settled" data-value="No">No</div>
+                        </div>
+                        <button type="button" class="next-btn" disabled>NEXT</button>
+                    </div>
+
+                    <!-- Slide 7 -->
+                    <div class="slide" data-slide="6">
+                        <label>What Best Describes Your Injury? <span class="required">*</span></label>
+                        <div class="options-grid">
+                            <div class="option-btn" data-name="injury_description" data-value="Broken Bones">Broken Bones</div>
+                            <div class="option-btn" data-name="injury_description" data-value="Head Injury">Head Injury</div>
+                            <div class="option-btn" data-name="injury_description" data-value="Internal Injury">Internal Injury</div>
+                            <div class="option-btn" data-name="injury_description" data-value="Bruises">Bruises</div>
+                            <div class="option-btn" data-name="injury_description" data-value="Aches and Pains">Aches and Pains</div>
+                            <div class="option-btn" data-name="injury_description" data-value="Others">Others</div>
+                        </div>
+                        <button type="button" class="next-btn" disabled>NEXT</button>
+                    </div>
+
+                    <!-- Slide 8 -->
+                    <div class="slide" data-slide="7">
+                        <label>What Is Your Full Name? <span class="required">*</span></label>
+                        <input type="text" name="full_name" required>
+                        <button type="button" class="next-btn" disabled>NEXT</button>
+                    </div>
+
+                    <!-- Slide 9 -->
+                    <div class="slide" data-slide="8">
+                        <label>What's the best email to send you your accident evaluation info to? <span class="required">*</span></label>
+                        <input type="email" name="email" required>
+                        <button type="button" class="next-btn" disabled>NEXT</button>
+                    </div>
+
+                    <!-- Slide 10 -->
+                    <div class="slide" data-slide="9">
+                        <label>Last Question, What is Your Phone Number To Let You Know Your Claim Value? <span class="required">*</span></label>
+                        <input type="tel" name="phone" required>
+                        
+                        <div class="disclaimer">
+                            By clicking on the "Submit" button above, you consent, acknowledge, and agree to the following: Our <a href="https://www.termsandconditions.topinjuryclaims.com/main">Terms & Services</a> and <a href="https://www.privacypolicy.topinjuryclaims.com/main">Privacy Policy</a>. With your submission, you provide express "written" consent for Top Injury Claims to call you via telephone at any time, including before 8:00 AM or after 9:00 PM local time, through the use of an auto-dialing system or text you via SMS, with the use of prerecorded or artificial messages, sometimes with the use of an AI-generated voice, even if your telephone number is currently listed on any internal, corporate, state, or federal Do-Not-Call lists for marketing purposes. We take your privacy seriously. You could unsubscribe from emails, calls, and SMS at any time. All website interactions and phone calls are recorded and stored for compliance and quality assurance. Please note that consent is not required to obtain service.
+                        </div>
+
+                        <button type="submit" class="submit-btn">SUBMIT</button>
+                    </div>
+
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="badges">
+        <img src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https://assets.cdn.filesafe.space/WNs8uBcTVsIzeGonuu1L/media/67cb5c95693c63182fe5b885.png" alt="Badge" class="badge-img">
+        <img src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https://assets.cdn.filesafe.space/CvTzsyMV1DaRFLH9zXUH/media/ea954f6a-d9bf-48d0-afe9-44d85842ddda.gif" alt="Badge" class="badge-img">
+        <img src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https://assets.cdn.filesafe.space/CvTzsyMV1DaRFLH9zXUH/media/21327ddb-b72f-4e1e-9443-951cb920020f.gif" alt="Badge" class="badge-img">
+        <img src="https://images.leadconnectorhq.com/image/f_webp/q_80/r_1200/u_https://assets.cdn.filesafe.space/CvTzsyMV1DaRFLH9zXUH/media/4bd8593a-6025-4dfd-9c9b-f4a5be313714.gif" alt="Badge" class="badge-img">
+    </div>
+
+    <section class="testimonials">
+        <div class="testimonial-grid">
+            <div class="testimonial">
+                <div class="testimonial-header">
+                    <img src="https://storage.googleapis.com/msgsndr/02r3MLyGdEJjRHB0i9gA/media/67b39c0e2f354274e5184e19.png" alt="Craig M" class="profile-pic">
+                    <div>
+                        <div class="stars">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                        </div>
+                        <div class="testimonial-name">Craig M</div>
+                    </div>
+                </div>
+                <p class="testimonial-text">The Law Firm I was connected to did an amazing job of handling a case for me. They were great at communicating with me every step of the way. They helped me get treatment, and I was very pleased with the eventual settlement of the case. Thank you.</p>
+            </div>
+
+            <div class="testimonial">
+                <div class="testimonial-header">
+                    <img src="https://storage.googleapis.com/msgsndr/02r3MLyGdEJjRHB0i9gA/media/67b39c132aa0e9e94ff0e4ad.png" alt="Michele Norman" class="profile-pic">
+                    <div>
+                        <div class="stars">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                        </div>
+                        <div class="testimonial-name">Michele Norman</div>
+                    </div>
+                </div>
+                <p class="testimonial-text">The Law Firm I was connected to has helped me with a life-altering ordeal. They have supported and guided me through my case to the very end. I thank them for helping at the lowest point in my life.</p>
+            </div>
+
+            <div class="testimonial">
+                <div class="testimonial-header">
+                    <img src="https://storage.googleapis.com/msgsndr/02r3MLyGdEJjRHB0i9gA/media/67b39c182aa0e92681f0e4af.png" alt="Patrician Jones" class="profile-pic">
+                    <div>
+                        <div class="stars">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                        </div>
+                        <div class="testimonial-name">Patrician Jones</div>
+                    </div>
+                </div>
+                <p class="testimonial-text">The Law Firm I was connected to has the most amazing and honest attorneys I have ever known. They truly care about you and work hard for you. I highly recommend them. They are good at what they do.</p>
+            </div>
+
+            <div class="testimonial">
+                <div class="testimonial-header">
+                    <img src="https://storage.googleapis.com/msgsndr/02r3MLyGdEJjRHB0i9gA/media/67b39c1c2aa0e95e67f0e4b0.png" alt="Thomas Duca" class="profile-pic">
+                    <div>
+                        <div class="stars">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                            <img src="https://storage.googleapis.com/msgsndr/sVyxAAok9Ks7sybLzcBp/media/67a0e537d3d094e93121e145.png" alt="Star" class="star">
+                        </div>
+                        <div class="testimonial-name">Thomas Duca</div>
+                    </div>
+                </div>
+                <p class="testimonial-text">The Law Firm I was connected to was absolutely amazing. They fought for me every step of the way to get the settlement I needed. Kristen was outstanding and if I had to go through this whole ordeal again I'd want her by my side.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>This is an advertisement. Top Injury Claims is responsible for ad content. Top Injury Claims is not a law firm or referral service and does not provide legal advice. This is a free matching service. Information you submit will be shared with third-party attorney(s). We do not evaluate your legal situation when determining which attorney will receive your information. We do not recommend or endorse any attorneys that pay to participate. No representation is made about the quality of legal services or the qualifications of advertising attorneys. An attorney-client relationship is not formed when you submit information through the form. The hiring of a lawyer is a critical decision and should not be predicated solely on comments, advertisements or other content found on any website. You are under no obligation to retain a lawyer who contacts you through this service.</p>
+        <div class="footer-links">
+            <a href="https://www.termsandconditions.topinjuryclaims.com/main">Terms and Condition</a>
+            <a href="https://www.privacypolicy.topinjuryclaims.com/main">Privacy Policy</a>
+        </div>
+    </footer>
+
+    <script>
+        // Form data storage
+        const formData = {};
+        const totalQuestions = 10;
+        let currentSlide = 0;
+
+        // Initialize URL parameters
+        function initURLParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            document.getElementById('platform').value = urlParams.get('platform') || '';
+            document.getElementById('adState').value = urlParams.get('state') || '';
+            document.getElementById('adPlacement').value = urlParams.get('placement') || '';
+            document.getElementById('subID').value = urlParams.get('subid') || '';
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const percentage = Math.round((currentSlide / totalQuestions) * 100);
+            const progressBar = document.getElementById('progressBar');
+            const progressPercentage = document.getElementById('progressPercentage');
+            
+            progressBar.style.width = percentage + '%';
+            progressPercentage.textContent = percentage + '%';
+        }
+
+        // Go to specific slide
+        function goToSlide(slideIndex) {
+            const slides = document.querySelectorAll('.slide');
+            const container = document.getElementById('slidesContainer');
+            
+            if (slideIndex < 0 || slideIndex >= slides.length) return;
+            
+            // Remove active/exiting classes
+            slides.forEach(slide => {
+                slide.classList.remove('active', 'exiting');
+            });
+            
+            // Mark current slide as exiting
+            if (slides[currentSlide]) {
+                slides[currentSlide].classList.add('exiting');
+            }
+            
+            // Update current slide
+            currentSlide = slideIndex;
+            
+            // Move container
+            container.style.transform = `translateX(-${currentSlide * 100}%)`;
+            
+            // Mark new slide as active
+            setTimeout(() => {
+                slides[currentSlide].classList.add('active');
+            }, 50);
+            
+            updateProgress();
+        }
+
+        // Go to next slide
+        function nextSlide() {
+            if (currentSlide < totalQuestions - 1) {
+                goToSlide(currentSlide + 1);
+            }
+        }
+
+        // Enable/disable next button based on input
+        function updateNextButton(slide) {
+            const nextBtn = slide.querySelector('.next-btn');
+            const optionBtns = slide.querySelectorAll('.option-btn');
+            const textInput = slide.querySelector('input[type="text"], input[type="email"], input[type="tel"]');
+            
+            let hasSelection = false;
+            
+            // Check if any option is selected
+            optionBtns.forEach(btn => {
+                if (btn.classList.contains('selected')) {
+                    hasSelection = true;
+                }
+            });
+            
+            // Check if text input has value
+            if (textInput && textInput.value.trim() !== '') {
+                hasSelection = true;
+            }
+            
+            if (nextBtn) {
+                nextBtn.disabled = !hasSelection;
+            }
+        }
+
+        // Handle option button clicks
+        document.querySelectorAll('.option-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const name = this.getAttribute('data-name');
+                const value = this.getAttribute('data-value');
+                const slide = this.closest('.slide');
+                
+                // Remove selected class from siblings
+                const siblings = this.parentElement.querySelectorAll('.option-btn');
+                siblings.forEach(btn => btn.classList.remove('selected'));
+                
+                // Add selected class to clicked button
+                this.classList.add('selected');
+                
+                // Store data
+                formData[name] = value;
+                
+                // Enable next button
+                updateNextButton(slide);
+                
+                // Auto-advance after short delay
+                setTimeout(() => {
+                    nextSlide();
+                }, 300);
+            });
+        });
+
+        // Handle text input changes
+        document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"]').forEach(input => {
+            input.addEventListener('input', function() {
+                const slide = this.closest('.slide');
+                
+                if (this.value.trim() !== '') {
+                    formData[this.name] = this.value;
+                } else {
+                    delete formData[this.name];
+                }
+                
+                updateNextButton(slide);
+            });
+            
+            // Enable enter key to advance
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const slide = this.closest('.slide');
+                    const nextBtn = slide.querySelector('.next-btn');
+                    if (nextBtn && !nextBtn.disabled) {
+                        nextSlide();
+                    }
+                }
+            });
+        });
+
+        // Handle next button clicks
+        document.querySelectorAll('.next-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                nextSlide();
+            });
+        });
+
+        // Handle form submission
+        document.getElementById('claimForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validate all required fields are filled
+            const requiredFields = ['injury_type', 'accident_time', 'fault', 'medical_attention', 
+                                   'attorney', 'settled', 'injury_description', 'full_name', 'email', 'phone'];
+            
+            let allFilled = true;
+            requiredFields.forEach(field => {
+                if (!formData[field]) {
+                    allFilled = false;
+                }
+            });
+
+            if (!allFilled) {
+                alert('Please answer all required questions before submitting.');
+                return;
+            }
+
+            // In a real implementation, you would send the data to your server here
+            console.log('Form data:', formData);
+            alert('Thank you for submitting your information. We will contact you shortly!');
+        });
+
+        // Initialize
+        initURLParams();
+        updateProgress();
+        
+        // Update next button state for first slide
+        const firstSlide = document.querySelector('.slide.active');
+        if (firstSlide) {
+            updateNextButton(firstSlide);
+        }
+    </script>
+</body>
+</html>
